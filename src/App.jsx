@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react'
+import React, { useState, useEffect } from 'react'
 import Layout from './components/Layout'
 import SplitPane from './components/SplitPane'
 import Header from './components/Header'
@@ -20,28 +20,48 @@ function App() {
 
   // Image & History State
   const [currentImagePrompt, setCurrentImagePrompt] = useState(currentStepData.imagePrompt)
-  const [currentImageUrl, setCurrentImageUrl] = useState('')
+  const [currentImageUrl, setCurrentImageUrl] = useState(() => {
+    // Initialize with first image URL
+    const seed = currentStepData.imagePrompt.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
+    const enhancedPrompt = `${currentStepData.imagePrompt}, photorealistic, high quality, 4k, cinematic lighting`;
+    return `https://image.pollinations.ai/prompt/${encodeURIComponent(enhancedPrompt)}?width=1024&height=1024&nologo=true&seed=${seed}`;
+  })
   const [imageHistory, setImageHistory] = useState([])
   const [showMovie, setShowMovie] = useState(false)
+  
+  // Use ref to track last processed prompt to prevent duplicate processing
+  const lastProcessedPromptRef = React.useRef(currentStepData.imagePrompt)
 
   // Generate URL when prompt changes
   useEffect(() => {
+    // Skip if prompt hasn't actually changed
+    if (lastProcessedPromptRef.current === currentImagePrompt) return;
+    lastProcessedPromptRef.current = currentImagePrompt;
+    
+    // Use a stable seed based on prompt content, not random
+    const seed = currentImagePrompt.split('').reduce((acc, char) => acc + char.charCodeAt(0), 0);
     const enhancedPrompt = `${currentImagePrompt}, photorealistic, high quality, 4k, cinematic lighting`;
-    const url = `https://image.pollinations.ai/prompt/${encodeURIComponent(enhancedPrompt)}?width=1024&height=1024&nologo=true&seed=${Math.floor(Math.random() * 10000)}`;
+    const url = `https://image.pollinations.ai/prompt/${encodeURIComponent(enhancedPrompt)}?width=1024&height=1024&nologo=true&seed=${seed}`;
     setCurrentImageUrl(url);
 
-    // Add to history with metadata
-    setImageHistory(prev => [
-      ...prev,
-      {
-        url,
-        caption: currentStepData.text[language], // Use the spoken text as caption for narrative
-        stepTitle: currentStepData.imageAlt,
-        timestamp: Date.now()
-      }
-    ]);
+    // Add to history with metadata (avoid duplicates based on prompt)
+    setImageHistory(prev => {
+      const isDuplicate = prev.some(entry => entry.prompt === currentImagePrompt);
+      if (isDuplicate) return prev;
+      
+      return [
+        ...prev,
+        {
+          url,
+          prompt: currentImagePrompt,
+          caption: getScript(pizzaType)[currentStepId]?.text[language] || '',
+          stepTitle: getScript(pizzaType)[currentStepId]?.imageAlt || '',
+          timestamp: Date.now()
+        }
+      ];
+    });
 
-  }, [currentImagePrompt]) // Trigger ONLY when semantic prompt changes
+  }, [currentImagePrompt, pizzaType, currentStepId, language])
 
   // Reset prompt when step changes or pizza type changes
   useEffect(() => {

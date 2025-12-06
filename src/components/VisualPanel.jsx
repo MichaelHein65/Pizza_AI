@@ -3,6 +3,7 @@ import { useState, useEffect } from 'react';
 export default function VisualPanel({ imageUrl, prompt }) {
   const [activeImage, setActiveImage] = useState(imageUrl);
   const [isLoading, setIsLoading] = useState(false);
+  const [hasError, setHasError] = useState(false);
 
   // Sync internal state with prop changes to handle loading transition
   useEffect(() => {
@@ -10,11 +11,17 @@ export default function VisualPanel({ imageUrl, prompt }) {
     if (imageUrl === activeImage) return;
 
     setIsLoading(true);
+    setHasError(false);
     const img = new Image();
     img.src = imageUrl;
     img.onload = () => {
       setActiveImage(imageUrl);
       setIsLoading(false);
+    };
+    img.onerror = () => {
+      setIsLoading(false);
+      setHasError(true);
+      console.error('Failed to load image:', imageUrl);
     };
   }, [imageUrl]);
 
@@ -23,7 +30,14 @@ export default function VisualPanel({ imageUrl, prompt }) {
       {isLoading && (
         <div className="loading-overlay">
           <div className="spinner">🍕</div>
-          <p>Backing...</p>
+          <p>Baking...</p>
+        </div>
+      )}
+
+      {hasError && !isLoading && (
+        <div className="loading-overlay">
+          <div className="spinner">😕</div>
+          <p>Bild konnte nicht geladen werden</p>
         </div>
       )}
 

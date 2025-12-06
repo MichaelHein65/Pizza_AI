@@ -1,8 +1,34 @@
-import { useState, useEffect } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 
 export default function MovieOverlay({ images, onClose }) {
     const [currentIndex, setCurrentIndex] = useState(0)
     const [isPlaying, setIsPlaying] = useState(true)
+
+    // Keyboard support: Escape to close, Space to pause/play, Arrow keys to navigate
+    const handleKeyDown = useCallback((e) => {
+        switch (e.key) {
+            case 'Escape':
+                onClose();
+                break;
+            case ' ':
+                e.preventDefault();
+                setIsPlaying(prev => !prev);
+                break;
+            case 'ArrowRight':
+                setCurrentIndex(prev => Math.min(prev + 1, images.length - 1));
+                break;
+            case 'ArrowLeft':
+                setCurrentIndex(prev => Math.max(prev - 1, 0));
+                break;
+            default:
+                break;
+        }
+    }, [onClose, images.length]);
+
+    useEffect(() => {
+        document.addEventListener('keydown', handleKeyDown);
+        return () => document.removeEventListener('keydown', handleKeyDown);
+    }, [handleKeyDown]);
 
     useEffect(() => {
         let interval;

@@ -4,11 +4,15 @@ export default function DialogBox({ language, stepData, onNext, onUserMessage })
   const [input, setInput] = useState('')
   const [history, setHistory] = useState([])
   const messagesEndRef = useRef(null)
+  const lastAddedTextRef = useRef(null) // Track last added text to prevent duplicates
 
   const text = stepData.text[language]
 
-  // Update history when step changes
+  // Update history when step changes (with duplicate prevention)
   useEffect(() => {
+    // Prevent adding the same text twice (React Strict Mode / double-render)
+    if (lastAddedTextRef.current === text) return;
+    lastAddedTextRef.current = text;
     setHistory(prev => [...prev, { sender: 'ai', text: text }])
   }, [text])
 

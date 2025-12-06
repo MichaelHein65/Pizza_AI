@@ -1,0 +1,150 @@
+:root {
+  /* Colors */
+  --color-bg: #fffbf0;
+  /* Warm flour-like background */
+  --color-text: #2d2a26;
+  --color-primary: #e63946;
+  /* Tomato red */
+  --color-primary-dark: #d62839;
+  --color-secondary: #f4a261;
+  /* Crust color */
+  --color-accent: #2a9d8f;
+  /* Basil green */
+  --color-surface: #ffffff;
+  --color-surface-dim: #f0ebd8;
+  --color-border: #ddd5c5;
+
+  /* Typography */
+  --font-body: 'Inter', system-ui, sans-serif;
+  --font-heading: 'Outfit', system-ui, sans-serif;
+
+  /* Spacing */
+  --space-xs: 0.5rem;
+  --space-sm: 1rem;
+  --space-md: 1.5rem;
+  --space-lg: 2rem;
+  --space-xl: 3rem;
+
+  /* Radius */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-bg: #1a1a1a;
+    --color-text: #e0e0e0;
+    --color-surface: #2d2d2d;
+    --color-surface-dim: #252525;
+    --color-border: #404040;
+  }
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: var(--font-body);
+  background-color: var(--color-bg);
+  color: var(--color-text);
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1,
+h2,
+h3,
+button {
+  font-family: var(--font-heading);
+}
+
+button {
+  cursor: pointer;
+  border: none;
+  background: none;
+  font-size: 1rem;
+}
+
+#root {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+}
+
+@media print {
+
+  /* Hide all app UI elements by default including the movie overlay if open */
+  header,
+  .main-content,
+  footer,
+  .dialog-box,
+  .visual-panel,
+  .movie-overlay,
+  .voice-controls {
+    display: none !important;
+  }
+
+  /* Reset layout for print */
+  #root,
+  body,
+  html {
+    height: auto;
+    overflow: visible;
+    background: white;
+    color: black;
+  }
+
+  /* Show ONLY the recipe */
+  .print-recipe {
+    display: block !important;
+    padding: 2cm;
+  }
+
+  /* Styling for the print view */
+  .recipe-header {
+    text-align: center;
+    border-bottom: 2px solid #000;
+    margin-bottom: 2rem;
+    padding-bottom: 1rem;
+  }
+
+  .recipe-header h1 {
+    font-size: 24pt;
+    margin-bottom: 0.5rem;
+  }
+
+  .recipe-section {
+    margin-bottom: 2rem;
+  }
+
+  .recipe-section h2 {
+    font-size: 16pt;
+    margin-bottom: 1rem;
+    border-bottom: 1px solid #ccc;
+  }
+
+  .ingredients-list,
+  .steps-list {
+    font-size: 12pt;
+    line-height: 1.6;
+    margin-left: 1.5rem;
+  }
+
+  .recipe-footer {
+    margin-top: 3rem;
+    text-align: center;
+    font-size: 10pt;
+    font-style: italic;
+    border-top: 1px solid #eee;
+    padding-top: 1rem;
+  }
+}
+
+/* Hide print recipe on screen */
+.print-recipe {
+  display: none;
+}
